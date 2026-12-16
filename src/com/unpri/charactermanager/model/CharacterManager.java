@@ -84,6 +84,14 @@ public class CharacterManager {
         return totalLevel / characterList.size();
     }
 
+    public int getHighestLevel() {
+        int highest = 0;
+        for (Character character : characterList) {
+            highest = Math.max(highest, character.getLevel());
+        }
+        return highest;
+    }
+
     public ArrayList<Character> findByType(CharacterType type) {
         ArrayList<Character> matchingCharacters = new ArrayList<>();
         for (Character character : characterList) {
