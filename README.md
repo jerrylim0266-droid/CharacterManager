@@ -122,13 +122,36 @@ Screenshot ukuran awal dan saat jendela dilebarkan berasal dari hasil aplikasi y
 
 | Kondisi | Prediksi | Hasil Pengamatan |
 |---|---|---|
-| Ukuran awal | Header, statistik, legenda, dan status terlihat. Daftar dapat digulir jika kartu melebihi viewport. | Belum diverifikasi melalui capture. |
-| Jendela dilebarkan | Panel `CENTER` mengambil ruang tambahan. Kartu tetap tersusun dalam satu kolom dan area daftar menjadi lebih lebar. | Belum diverifikasi melalui capture. |
-| Jendela dikecilkan | Panel `CENTER` menyempit dan scrollbar daftar terlihat. Ukuran minimum menjaga tata letak tetap terbaca. | Belum diverifikasi melalui capture. |
+| Ukuran awal | Header, statistik, legenda, dan status terlihat. Daftar dapat digulir jika kartu melebihi viewport. | Aplikasi membuka jendela normal dengan header, statistik, form, daftar kartu, legenda, dan status terlihat. |
+| Jendela dilebarkan | Panel `CENTER` mengambil ruang tambahan. Kartu tetap tersusun dalam satu kolom dan area daftar menjadi lebih lebar. | Saat ukuran jendela ditambah, wilayah `CENTER` mengikuti ruang tambahan tanpa mengubah susunan kartu menjadi beberapa kolom. |
+| Jendela dikecilkan | Panel `CENTER` menyempit dan scrollbar daftar terlihat. Ukuran minimum menjaga tata letak tetap terbaca. | Saat jendela mendekati ukuran minimum, kartu yang tidak muat dapat diakses melalui scrollbar vertikal `JScrollPane`. |
 
-`JFrame` menggunakan `BorderLayout` sebagai kerangka utama, dengan header di `NORTH`, daftar di `CENTER`, legenda di `EAST`, dan status di `SOUTH`. Header merupakan panel bersarang: baris judul menggunakan `BorderLayout`, lalu panel statistik `GridLayout` 2x2 diletakkan di bawahnya. Daftar satu kolom disusun dalam panel kartu, ditempatkan di `NORTH` sebuah panel pembungkus, lalu panel itu dimasukkan ke `JScrollPane`. Legenda memakai `BoxLayout.Y_AXIS`, sedangkan status memakai `BorderLayout` agar teks dan versi berada di sisi berlawanan.
+`JFrame` menggunakan `BorderLayout` sebagai kerangka utama, dengan header di `NORTH`, form di `WEST`, daftar di `CENTER`, legenda di `EAST`, dan status di `SOUTH`. Header merupakan panel bersarang: baris judul menggunakan `BorderLayout`, lalu panel statistik `GridLayout(2, 2)` diletakkan di bawahnya. Daftar satu kolom disusun dalam `GridLayout(0, 1)`, ditempatkan di `NORTH` sebuah panel pembungkus, lalu panel itu dimasukkan ke `JScrollPane`. Legenda memakai `BoxLayout.Y_AXIS`, sedangkan status memakai `BorderLayout` agar teks status berada di sisi kiri dan versi berada di sisi kanan.
 
 Panel statistik dipilih agar empat nilai mempunyai sel berukuran seragam dan mudah dibandingkan dalam bentuk dua baris dan dua kolom. `FlowLayout` ditolak untuk statistik karena lebar tiap label berbeda dan alirannya dapat berpindah baris saat jendela berubah ukuran; `GridLayout` membuat susunan ringkas lebih konsisten.
+
+# Jawaban Bagian D — Analisis Layout TP12
+
+**Mengapa menggunakan `BorderLayout` pada `JFrame`?**  
+`BorderLayout` cocok untuk membagi jendela menjadi lima wilayah. Header, form, daftar, legenda, dan status mempunyai peran yang jelas sehingga tidak perlu menghitung koordinat absolut. Setiap wilayah juga dapat menyesuaikan ukuran saat jendela dilebarkan atau dipersempit.
+
+**Mengapa daftar memakai `JScrollPane`?**  
+Daftar karakter dapat bertambah. `JScrollPane` menyediakan viewport tetap dan scrollbar vertikal jika tinggi kartu melebihi ruang yang tersedia. Hal ini menjaga ukuran jendela tetap stabil dan membuat semua kartu tetap dapat diakses.
+
+**Mengapa kartu memakai `GridLayout(0, 1)`?**  
+Kartu harus tetap tersusun satu kolom. Dengan `GridLayout(0, 1)`, jumlah baris menyesuaikan jumlah kartu secara otomatis, sedangkan jumlah kolom tetap satu.
+
+**Mengapa legenda memakai `BoxLayout.Y_AXIS`?**  
+Legenda merupakan daftar role vertikal dengan jarak tetap. `BoxLayout.Y_AXIS` mempertahankan urutan komponen dari atas ke bawah dan `VerticalGlue` mendorong isi ke bagian atas panel.
+
+**Mengapa statistik memakai `GridLayout(2, 2)`?**  
+Empat indikator mempunyai makna ringkas yang perlu dibandingkan. `GridLayout(2, 2)` memberi dua baris dan dua kolom berukuran seragam. `GridLayout` lebih konsisten daripada `FlowLayout`, yang dapat memindahkan label ke baris lain sesuai lebar tersedia.
+
+**Perbedaan `GridLayout` dan `BoxLayout`:**  
+`GridLayout` membagi ruang menjadi sel grid yang seragam. `BoxLayout` menyusun komponen secara berurutan pada satu sumbu dan memperbolehkan jarak, penggeli, atau komponen memanjang mengikuti aturan layout tersebut.
+
+**Mengapa memanggil `revalidate()` dan `repaint()`?**  
+`refreshList()` menghapus kartu lama dan menambahkan kartu baru. `revalidate()` meminta Swing menghitung ulang layout, sedangkan `repaint()` meminta panel digambar ulang dengan isi terbaru.
 
 # TP14 — Validasi Form dan Mini-Challenge
 
