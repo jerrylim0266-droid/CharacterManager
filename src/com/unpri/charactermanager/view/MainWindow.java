@@ -6,7 +6,6 @@ import com.unpri.charactermanager.model.CharacterType;
 import java.awt.BorderLayout;
 import java.awt.Cursor;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -22,6 +21,10 @@ public class MainWindow extends JFrame {
     private JPanel cardsPanel;                // field: isinya diganti setiap refresh
     private JLabel countLabel;                // field: jumlah di header
     private JLabel statusLabel;               // field: teks di bar status
+    private JLabel characterCountLabel;
+    private JLabel roleCountLabel;
+    private JLabel averageLevelLabel;
+    private JLabel highestLevelLabel;
 
     public MainWindow(CharacterManager manager) {
         super("Character Manager v0.6");
@@ -60,6 +63,17 @@ public class MainWindow extends JFrame {
         int total = manager.getTotalCharacters();
         countLabel.setText(total + " karakter");
         statusLabel.setText("Total: " + total + " karakter  |  Siap");
+        characterCountLabel.setText("Karakter: " + total);
+
+        int roleCount = 0;
+        for (CharacterType type : CharacterType.values()) {
+            if (manager.countByType(type) > 0) {
+                roleCount++;
+            }
+        }
+        roleCountLabel.setText("Role: " + roleCount);
+        averageLevelLabel.setText(String.format("Rata-rata level: %.1f", manager.getAverageLevel()));
+        highestLevelLabel.setText("Level tertinggi: " + manager.getHighestLevel());
     }
 
     private JPanel createHeaderPanel() {
@@ -75,9 +89,34 @@ public class MainWindow extends JFrame {
         countLabel.setFont(AppTheme.FONT_BODY);
         countLabel.setForeground(AppTheme.GOLD);
 
-        header.add(title, BorderLayout.WEST);
-        header.add(countLabel, BorderLayout.EAST);
+        JPanel titleBar = new JPanel(new BorderLayout());
+        titleBar.setOpaque(false);
+        titleBar.add(title, BorderLayout.WEST);
+        titleBar.add(countLabel, BorderLayout.EAST);
+
+        characterCountLabel = createStatLabel("Karakter: 0");
+        roleCountLabel = createStatLabel("Role: 0");
+        averageLevelLabel = createStatLabel("Rata-rata level: 0.0");
+        highestLevelLabel = createStatLabel("Level tertinggi: 0");
+
+        JPanel stats = new JPanel(new GridLayout(2, 2, 12, 4));
+        stats.setOpaque(false);
+        stats.setBorder(BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        stats.add(characterCountLabel);
+        stats.add(roleCountLabel);
+        stats.add(averageLevelLabel);
+        stats.add(highestLevelLabel);
+
+        header.add(titleBar, BorderLayout.NORTH);
+        header.add(stats, BorderLayout.CENTER);
         return header;
+    }
+
+    private JLabel createStatLabel(String text) {
+        JLabel label = new JLabel(text);
+        label.setFont(AppTheme.FONT_BODY);
+        label.setForeground(AppTheme.TEXT_MUTED);
+        return label;
     }
 
     private JScrollPane createListArea() {
@@ -93,6 +132,9 @@ public class MainWindow extends JFrame {
         scroll.setBorder(null);
         scroll.getViewport().setBackground(AppTheme.BG_MAIN);
         scroll.setPreferredSize(new Dimension(420, 280));
+        scroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
         return scroll;
     }
 
@@ -144,13 +186,19 @@ public class MainWindow extends JFrame {
     }
 
     private JPanel createStatusPanel() {
-        JPanel status = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 6));
+        JPanel status = new JPanel(new BorderLayout());
         status.setBackground(AppTheme.BG_STATUS);
+        status.setBorder(BorderFactory.createEmptyBorder(6, 16, 6, 16));
 
         statusLabel = new JLabel(" ");                            // diisi oleh refreshList()
         statusLabel.setFont(AppTheme.FONT_MONO);
         statusLabel.setForeground(AppTheme.TEXT_MUTED);
-        status.add(statusLabel);
+        status.add(statusLabel, BorderLayout.WEST);
+
+        JLabel versionLabel = new JLabel("v0.5");
+        versionLabel.setFont(AppTheme.FONT_MONO);
+        versionLabel.setForeground(AppTheme.TEXT_MUTED);
+        status.add(versionLabel, BorderLayout.EAST);
         return status;
     }
 }
