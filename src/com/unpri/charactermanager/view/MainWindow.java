@@ -73,7 +73,12 @@ public class MainWindow extends JFrame {
         }
         roleCountLabel.setText("Role: " + roleCount);
         averageLevelLabel.setText(String.format("Rata-rata level: %.1f", manager.getAverageLevel()));
-        highestLevelLabel.setText("Level tertinggi: " + manager.getHighestLevel());
+
+        int highestLevel = 0;
+        for (Character character : manager.getAllCharacters()) {
+            highestLevel = Math.max(highestLevel, character.getLevel());
+        }
+        highestLevelLabel.setText("Level tertinggi: " + highestLevel);
     }
 
     private JPanel createHeaderPanel() {
